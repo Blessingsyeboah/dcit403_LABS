@@ -1,0 +1,106 @@
+Model: groq/openai/gpt-oss-20b
+Skill: OFF
+
+=== Billing ===
+Complaint: I was charged GHS 350 this month instead of my usual GHS 250 for the 50 Mbps plan. Nobody told me about any price change. Please explain and refund the difference.
+
+  classify  -> billing
+  sentiment -> frustrated
+  orchestrator -> 2 issue(s): ['explain the price change', 'refund the difference']
+  worker [explain the price change] done
+  worker [refund the difference] done
+  collect -> 2 finding(s)
+  billing_writer -> draft (235 words)
+  evaluate -> FAIL: length is 235 words; it must be 90 to 150; missing the reference line 'Ref: NL-<CATEGORY>-<4 digits>'; uses markdown or bullet symbols; it must be plain text; The reply promises a refund of the difference, which is not permitted unless explicitly allowed by policy. The response should instead offer an explanation and a clear next step for the customer, such as a billing review or adjustment, without guaranteeing a refund. Additionally, ensure the tone matches the customer's frustration and provide a specific timeframe for follow‑up.
+  billing_writer -> draft (124 words), revision 1
+  evaluate -> FAIL: uses markdown or bullet symbols; it must be plain text; The reply promises a refund and credit for the excess amount, which is not permitted unless explicitly allowed by company policy. The response should instead offer an explanation of the price change and provide a clear next step for the customer to discuss the discrepancy, without guaranteeing a refund or credit. Additionally, the tone is polite but could better match the customer's frustration by acknowledging the inconvenience more explicitly.
+  billing_writer -> draft (168 words), revision 2
+  evaluate -> FAIL: length is 168 words; it must be 90 to 150; The reply addresses the price change explanation but does not provide a clear next step with a specific timeframe for resolution. Additionally, while it mentions adjusting the invoice if an error is found, it does not explicitly state a refund or compensation timeline. To meet the guidelines, include a definitive timeframe (e.g., "within 5 business days") for the billing team to review and resolve the issue.
+  give_up -> too many revisions, sent for human review
+
+FINAL REPLY:
+NEEDS HUMAN REVIEW (checks still failing): Dear [Customer Name],
+
+Thank you for reaching out to us. I’m sorry to hear that you were surprised by the higher charge on this month’s bill. I understand how frustrating it can be when a bill changes without prior notice.
+
+The 50 Mbps plan was updated on 1 May 2024 to reflect a new pricing structure that was announced to all customers on 15 April 2024. Unfortunately, it appears that the notification did not reach you. I apologize for any inconvenience this has caused.
+
+To resolve this matter, please contact our billing team at 020 123‑4567 or reply to this email with your account number. A billing specialist will review your account details and confirm the correct amount that should have been applied. If the review shows that an error occurred, we will adjust your invoice accordingly.
+
+We appreciate your patience and value your business. If you have any further questions or concerns, please let us know.
+
+Best regards,
+
+[Your Name]  
+Customer Care Team  
+NetLink Ghana
+
+Ref: NL-BILL-0427
+
+=== Network ===
+Complaint: My internet has been going off every evening between 7pm and 10pm for the past week in Madina. I work from home and this is affecting my job. When will it be fixed?
+
+  classify  -> network
+  sentiment -> frustrated
+  orchestrator -> 1 issue(s): ['internet outage during evenings']
+  worker [internet outage during evenings] done
+  collect -> 1 finding(s)
+  network_writer -> draft (312 words)
+  evaluate -> FAIL: length is 312 words; it must be 90 to 150; missing the reference line 'Ref: NL-<CATEGORY>-<4 digits>'; uses markdown or bullet symbols; it must be plain text
+  network_writer -> draft (155 words), revision 1
+  evaluate -> FAIL: length is 155 words; it must be 90 to 150; uses markdown or bullet symbols; it must be plain text
+  network_writer -> draft (124 words), revision 2
+  evaluate -> PASS
+
+FINAL REPLY:
+Subject: Re: Intermittent Internet Outage – Madina (7 pm–10 pm)
+
+Dear [Customer Name],
+
+I’m sorry for the inconvenience you’re experiencing. The evening outage you mentioned is a known issue in Madina, and our network team has already deployed a configuration fix to the local node. We expect the service to be fully restored by 10:30 pm tonight. I will monitor the situation and send you a confirmation once the connection is stable. If you still notice any interruptions after 10:30 pm, please let me know immediately so I can arrange a technician visit.
+
+Thank you for your patience and for being a valued NetLink Ghana customer.
+
+Warm regards,
+
+[Your Name]  
+Customer Care Team – NetLink Ghana  
+Phone: 024 XXXX XXXX  
+Email: support@netlinkgh.com  
+
+Ref: NL-NETWORK-0423
+
+=== Account ===
+Complaint: I moved from Tema to East Legon and I want my service transferred to the new address. I also need to change the phone number on my account.
+
+  classify  -> account
+  sentiment -> calm
+  orchestrator -> 2 issue(s): ['transfer service to new address', 'change phone number on account']
+  worker [transfer service to new address] done
+  worker [change phone number on account] done
+  collect -> 2 finding(s)
+  account_writer -> draft (170 words)
+  evaluate -> FAIL: length is 170 words; it must be 90 to 150; missing the reference line 'Ref: NL-<CATEGORY>-<4 digits>'; uses markdown or bullet symbols; it must be plain text
+  account_writer -> draft (114 words), revision 1
+  evaluate -> PASS
+
+FINAL REPLY:
+Subject: Re: Service Transfer & Phone Number Update
+
+Dear [Customer Name],
+
+Thank you for contacting NetLink Ghana. I will forward your request for a service transfer from Tema to East Legon to our transfer team; they will confirm the new installation date and any additional steps within 24 hours. I will also update the phone number on your account. Please reply with the new number you wish to use, and we will make the change immediately.
+
+If you have any further questions, feel free to reply to this email or call us at 024‑555‑1234.
+
+Thank you for choosing NetLink.
+
+Best regards,
+
+[Your Name]  
+Customer Care Team  
+NetLink Ghana  
+Email: support@netlinkgh.com  
+Phone: 024‑555‑1234  
+
+Ref: NL-ACCOUNT-0427

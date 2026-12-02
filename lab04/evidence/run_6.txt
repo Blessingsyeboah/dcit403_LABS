@@ -1,0 +1,124 @@
+Model: groq/openai/gpt-oss-20b
+Skill: OFF
+
+=== Billing ===
+Complaint: I was charged GHS 350 this month instead of my usual GHS 250 for the 50 Mbps plan. Nobody told me about any price change. Please explain and refund the difference.
+
+  classify  -> billing
+  sentiment -> frustrated
+  orchestrator -> 2 issue(s): ['explain the price change', 'refund the difference']
+  worker [explain the price change] done
+  worker [refund the difference] done
+  collect -> 2 finding(s)
+  billing_writer -> draft (272 words)
+  evaluate -> FAIL: length is 272 words; it must be 90 to 150; missing the reference line 'Ref: NL-<CATEGORY>-<4 digits>'; uses markdown or bullet symbols; it must be plain text; The reply promises a refund of the difference, which is not allowed unless explicitly permitted by company policy. The response should instead offer to investigate the charge and provide a clear next step without guaranteeing a refund. Additionally, the reply does not explicitly state the timeframe for the investigation and any potential resolution. The tone is polite and matches the customer's frustration, but the refund promise violates the guidelines.
+  billing_writer -> draft (138 words), revision 1
+  evaluate -> FAIL: uses markdown or bullet symbols; it must be plain text
+  billing_writer -> draft (138 words), revision 2
+  evaluate -> FAIL: missing the reference line 'Ref: NL-<CATEGORY>-<4 digits>'
+  give_up -> too many revisions, sent for human review
+
+FINAL REPLY:
+NEEDS HUMAN REVIEW (checks still failing): Subject: Re: Unexpected Charge on Your 50 Mbps Plan
+
+Dear [Customer Name],
+
+Thank you for reaching out. I’m sorry to hear about the unexpected increase in your bill.
+
+Our 50 Mbps plan was updated on 15 March 2024, which raised the monthly fee from GHS 250 to GHS 350. We apologize if the notification was not clear.
+
+I have opened an investigation to confirm the billing details for your account. We will review the charge and provide a resolution within three (3) business days. I will email you the outcome and any next steps once the review is complete.
+
+If you have any questions in the meantime, please reply to this email or call us at (024) 123‑456.
+
+Thank you for your patience.
+
+Warm regards,
+
+[Your Name]  
+Customer Care Team  
+NetLink Ghana  
+(024) 123‑456 | support@netlinkgh.com | www.netlinkgh.com
+
+=== Network ===
+Complaint: My internet has been going off every evening between 7pm and 10pm for the past week in Madina. I work from home and this is affecting my job. When will it be fixed?
+
+  classify  -> network
+  sentiment -> frustrated
+  orchestrator -> 1 issue(s): ['internet outage during evenings']
+  worker [internet outage during evenings] done
+  collect -> 1 finding(s)
+  network_writer -> draft (306 words)
+  evaluate -> FAIL: length is 306 words; it must be 90 to 150; missing the reference line 'Ref: NL-<CATEGORY>-<4 digits>'; uses markdown or bullet symbols; it must be plain text
+  network_writer -> draft (141 words), revision 1
+  evaluate -> PASS
+
+FINAL REPLY:
+Subject: Re: Intermittent Internet Outage – Evening Hours (Madina)
+
+Dear [Customer’s Name],
+
+I’m sorry for the evening outages affecting your work-from‑home schedule. We have logged this as an area fault for 7 pm‑10 pm in Madina. A senior technician will call you within 24 hours to confirm the exact location and schedule a visit if needed. We’ll update you every 24 hours until the issue is resolved. Your request has been flagged as a work‑from‑home priority, so we’ll aim for a quick on‑site fix if possible.
+
+In the meantime, you may use a mobile hotspot as a temporary workaround. Please let us know if any specific device or app causes the drop.
+
+Thank you for your patience. If you need immediate help, reply to this email or call (024) 123‑4567.
+
+Ref: NL-NETWORK-0427
+
+Best regards,
+
+[Your Name]  
+Customer Care Team  
+NetLink Ghana
+
+=== Account ===
+Complaint: I moved from Tema to East Legon and I want my service transferred to the new address. I also need to change the phone number on my account.
+
+  classify  -> account
+  sentiment -> calm
+  orchestrator -> 2 issue(s): ['transfer service to new address', 'change phone number on account']
+  worker [transfer service to new address] done
+  worker [change phone number on account] done
+  collect -> 2 finding(s)
+  account_writer -> draft (340 words)
+  evaluate -> FAIL: length is 340 words; it must be 90 to 150; missing the reference line 'Ref: NL-<CATEGORY>-<4 digits>'; uses markdown or bullet symbols; it must be plain text
+  account_writer -> draft (138 words), revision 1
+  evaluate -> FAIL: The reply addresses both issues but does not provide a clear next step with a specific timeframe. The customer is asked to reply with details, but no deadline or expected response time is given. Add a timeframe (e.g., "Please reply within 48 hours so we can schedule the technician and update your phone number") to meet the requirement.
+  account_writer -> draft (250 words), revision 2
+  evaluate -> FAIL: length is 250 words; it must be 90 to 150; missing the reference line 'Ref: NL-<CATEGORY>-<4 digits>'; uses markdown or bullet symbols; it must be plain text
+  give_up -> too many revisions, sent for human review
+
+FINAL REPLY:
+NEEDS HUMAN REVIEW (checks still failing): **Subject:** Service Transfer & Phone Number Update – East Legon  
+**Ref:** NL‑ACCOUNT‑4821  
+
+Dear [Customer Name],
+
+Thank you for reaching out to NetLink Ghana. We’re happy to help you move your service to your new address in East Legon and update the phone number on your account.
+
+**What we’ll do next**
+
+| Task | Details | Action Needed |
+|------|---------|---------------|
+| **Site check & service transfer** | A technician will visit your East Legon address to verify the site and complete the transfer. The one‑time transfer fee is **GHS 50**. | Please let us know a convenient time for the visit (weekdays 9 am‑5 pm). |
+| **Phone number change** | We’ll update the phone number once we verify your identity. | Send an SMS to **12345** with: `VERIFY [Account No] [Old Phone No]` or bring your Ghana Card to any NetLink shop. |
+
+**Next steps for you**
+
+1. **Reply within 48 hours** with:  
+   - Your account number  
+   - Your old phone number  
+   - A preferred time slot for the technician (or let us know if you need a different day).  
+
+2. Once we receive your details, we’ll confirm the appointment and proceed with the phone number verification.
+
+If you have any questions or need assistance with the SMS verification, feel free to call us at **(024) 555‑1234** or email **support@netlinkgh.com**.
+
+Thank you for choosing NetLink Ghana. We look forward to serving you in East Legon!
+
+Warm regards,
+
+[Your Name]  
+Customer Care Team, NetLink Ghana  
+support@netlinkgh.com | www.netlinkgh.com | (024) 555‑1234

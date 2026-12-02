@@ -52,22 +52,51 @@ MIN_WORDS, MAX_WORDS = 90, 150
 # ---------------------------------------------------------------
 # Talking to the model
 # ---------------------------------------------------------------
+TPM_LIMIT = int(os.getenv("TPM_LIMIT", "6500"))   # Groq free tier allows 8000 tokens a minute
+_TOKEN_LOG = []                                    # (time, tokens) of recent calls
+
+
+def _wait_for_budget(estimate):
+    """Pause until the last 60 seconds of calls leave room for this one."""
+    while True:
+        now = time.time()
+        _TOKEN_LOG[:] = [(t, n) for t, n in _TOKEN_LOG if now - t < 60]
+        used = sum(n for _, n in _TOKEN_LOG)
+        if not _TOKEN_LOG or used + estimate <= TPM_LIMIT:
+            return
+        wait = max(60 - (now - _TOKEN_LOG[0][0]) + 0.5, 1)
+        print(f"  (pausing {wait:.0f}s to stay under the token limit)")
+        time.sleep(wait)
+
+
 def llm(system, user, temperature=0.2):
-    """One model call. Retries a couple of times on rate limits (free tier)."""
+    """One model call. Stays under the free-tier token limit and retries on errors."""
+    import litellm
     from litellm import completion   # imported here so the graph can be tested without a key
 
+    litellm.suppress_debug_info = True
+    litellm.drop_params = True       # ignore settings the model does not support
     if not MODEL:
         raise RuntimeError("LLM_MODEL is not set. Copy .env.example to .env.")
     messages = [{"role": "system", "content": system}, {"role": "user", "content": user}]
-    for attempt in range(3):
+    estimate = (len(system) + len(user)) // 3 + 900      # input guess + room for the answer
+    for attempt in range(8):
+        _wait_for_budget(estimate)
         try:
-            resp = completion(model=MODEL, messages=messages, temperature=temperature)
+            resp = completion(model=MODEL, messages=messages, temperature=temperature,
+                              reasoning_effort="low")
+            used = getattr(getattr(resp, "usage", None), "total_tokens", None) or estimate
+            _TOKEN_LOG.append((time.time(), used))
             return (resp.choices[0].message.content or "").strip()
         except Exception as e:
-            if attempt == 2:
+            if attempt == 7:
                 raise
-            print(f"  (model error, retrying in {5 * (attempt + 1)}s: {str(e)[:80]})")
-            time.sleep(5 * (attempt + 1))
+            m = re.search(r"try again in ([\d.]+)(ms|s)", str(e))
+            wait = (float(m.group(1)) / (1000 if m.group(2) == "ms" else 1) + 2) if m else 10 * (attempt + 1)
+            wait = min(max(wait, 3), 60)
+            _TOKEN_LOG.append((time.time(), estimate))   # assume the minute is busy
+            print(f"  (waiting {wait:.0f}s, try {attempt + 2} of 8) {str(e)[:200]}")
+            time.sleep(wait)
 
 
 def parse_json(text, default):

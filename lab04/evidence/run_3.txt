@@ -1,0 +1,81 @@
+Model: groq/openai/gpt-oss-20b
+Skill: ON
+
+=== Billing ===
+Complaint: I was charged GHS 350 this month instead of my usual GHS 250 for the 50 Mbps plan. Nobody told me about any price change. Please explain and refund the difference.
+
+  classify  -> billing
+  sentiment -> frustrated
+  orchestrator -> 2 issue(s): ['explain the price change', 'refund the difference']
+  worker [explain the price change] done
+  worker [refund the difference] done
+  collect -> 2 finding(s)
+  billing_writer -> draft (97 words)
+  evaluate -> PASS
+
+FINAL REPLY:
+Dear Customer,
+
+I understand you were surprised to see a higher charge of GHS 350 instead of the usual GHS 250 for your 50 Mbps plan and you would like an explanation and a refund of the difference.
+
+We will investigate the recent price change that affected your plan and review the billing records to confirm the amount charged. Once the investigation is complete, we will let you know the outcome and, if appropriate, process a refund for the difference.
+
+You can expect an update within 5 business days.
+
+Kind regards,
+NetLink Ghana Customer Care
+Ref: NL-BILL-0427
+
+=== Network ===
+Complaint: My internet has been going off every evening between 7pm and 10pm for the past week in Madina. I work from home and this is affecting my job. When will it be fixed?
+
+  classify  -> network
+  sentiment -> frustrated
+  orchestrator -> 1 issue(s): ['internet outage during evenings']
+  worker [internet outage during evenings] done
+  collect -> 1 finding(s)
+  network_writer -> draft (81 words)
+  evaluate -> FAIL: length is 81 words; it must be 90 to 150
+  network_writer -> draft (81 words), revision 1
+  evaluate -> FAIL: length is 81 words; it must be 90 to 150
+  network_writer -> draft (81 words), revision 2
+  evaluate -> FAIL: length is 81 words; it must be 90 to 150
+  give_up -> too many revisions, sent for human review
+
+FINAL REPLY:
+NEEDS HUMAN REVIEW (checks still failing): Dear Customer,
+
+I understand that your internet has been dropping every evening between 7 pm and 10 pm in Madina, disrupting your work from home.
+
+We are aware of the outage and are actively working to restore service. A technician will be dispatched to the area and we will keep you updated on progress. We expect the issue to be resolved within 48 hours. You will receive a notification once service is restored.
+
+Kind regards,
+NetLink Ghana Customer Care
+Ref: NL-NET-0427
+
+=== Account ===
+Complaint: I moved from Tema to East Legon and I want my service transferred to the new address. I also need to change the phone number on my account.
+
+  classify  -> account
+  sentiment -> calm
+  orchestrator -> 2 issue(s): ['transfer service to new address', 'change phone number on account']
+  worker [transfer service to new address] done
+  worker [change phone number on account] done
+  collect -> 2 finding(s)
+  account_writer -> draft (67 words)
+  evaluate -> FAIL: length is 67 words; it must be 90 to 150
+  account_writer -> draft (112 words), revision 1
+  evaluate -> PASS
+
+FINAL REPLY:
+Dear Customer,
+
+I understand you’d like to move your service from Tema to East Legon and update the phone number on your account.
+
+A team member will confirm the address transfer and the phone number change for you. We will verify your new address, update the service location, and ensure the new phone number is linked to your account. Once the changes are processed, we will send you a confirmation email and a brief summary of the updated details.
+
+You can expect an update within 3 business days. If you do not receive a notification by then, please contact us for a status check.
+
+Kind regards,
+NetLink Ghana Customer Care
+Ref: NL-ACCOUNT-0001

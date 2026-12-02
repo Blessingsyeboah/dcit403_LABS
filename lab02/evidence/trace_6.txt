@@ -1,11 +1,21 @@
 Question: rice cost many how 4 bag 185 and 1200 left??
 
 --- Step 1 ---
-Model error: litellm.UnsupportedParamsError: gemini does not support parameters: ['temperature'], for model=gemini-3.5-flash-lite. To drop these, set `litellm.drop_params=True` or for proxy:
+(the model made a native tool call, so we read it from the error)
+Thought: (the model made a native tool call)
+Action: calculator
+Action Input: 4*185
+Observation: 740
 
-`litellm_settings:
- drop_params: true`
-. 
- If you want to use these params dynamically send allowed_openai_params=['temperature'] in your request.
+--- Step 2 ---
+Thought: The user wants to know how many rice bags can be bought with 1200 if each bag costs 185.  
+Action: calculator  
+Action Input: 1200/185
+Observation: 6.486486486486487
 
-Final answer: Sorry, I could not reach the model.
+--- Step 3 ---
+Thought: 6 full bags can be bought, with some money left over.  
+Action: finish  
+Action Input: 6 bags (with a small remainder)
+
+Final answer: 6 bags (with a small remainder)

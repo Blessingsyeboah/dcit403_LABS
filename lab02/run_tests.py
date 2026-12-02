@@ -45,4 +45,4 @@ if __name__ == "__main__":
     for q in QUESTIONS:
         run_agent(q)
         print("\n" + "=" * 60 + "\n")
-        time.sleep(2)  # small pause, kind to the free-tier rate limit
+        time.sleep(30)  # small pause, kind to the free-tier rate limit

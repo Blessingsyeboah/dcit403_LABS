@@ -1,11 +1,22 @@
 Question: What is the capital of the Bono East Region, and how much would 12 bags of maize at GHS 240 each cost in total?
 
 --- Step 1 ---
-Model error: litellm.UnsupportedParamsError: gemini does not support parameters: ['temperature'], for model=gemini-3.5-flash-lite. To drop these, set `litellm.drop_params=True` or for proxy:
+(the model made a native tool call, so we read it from the error)
+Thought: (the model made a native tool call)
+Action: wiki_lookup
+Action Input: Bono East Region
+Observation: The Bono East region of Ghana is a new region carved out of the Brong Ahafo region. The capital of the new region is Techiman. This creation of this new region was in fulfillment of a promise made by the New Patriotic Party prior to the 2016 Ghana general election. Upon winning the elections, the President, Nana Akuffo Addo created the Ministry of Regional Reorganization to oversee policy formulation and implementation. In all six new regions are to be created from the existing ten regions of Ghana. The other regions are Ahafo, Western North, Savannah, North East, and Oti regions.
 
-`litellm_settings:
- drop_params: true`
-. 
- If you want to use these params dynamically send allowed_openai_params=['temperature'] in your request.
+--- Step 2 ---
+(the model made a native tool call, so we read it from the error)
+Thought: (the model made a native tool call)
+Action: calculator
+Action Input: 12*240
+Observation: 2880
 
-Final answer: Sorry, I could not reach the model.
+--- Step 3 ---
+Thought: The capital of the Bono East Region is Techiman. 12 bags of maize at GHS 240 each cost GHS 2,880 in total.  
+Action: finish  
+Action Input: Techiman; GHS 2,880.
+
+Final answer: Techiman; GHS 2,880.

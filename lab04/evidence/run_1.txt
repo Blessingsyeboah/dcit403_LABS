@@ -1,0 +1,78 @@
+Model: groq/openai/gpt-oss-20b
+Skill: ON
+
+=== Billing ===
+Complaint: I was charged GHS 350 this month instead of my usual GHS 250 for the 50 Mbps plan. Nobody told me about any price change. Please explain and refund the difference.
+
+  classify  -> billing
+  sentiment -> angry
+  orchestrator -> 3 issue(s): ['explain the price change', 'refund the difference', 'not notified about price change']
+  worker [explain the price change] done
+  worker [refund the difference] done
+  worker [not notified about price change] done
+  collect -> 3 finding(s)
+  billing_writer -> draft (105 words)
+  evaluate -> PASS
+
+FINAL REPLY:
+Dear Customer,
+
+I understand you were charged GHS 350 instead of the usual GHS 250 for your 50 Mbps plan and you were not notified of any price change.
+
+We will review your account to confirm whether a price change was applied and whether you were notified. We will also review the possibility of a refund for the difference. A team member will confirm these findings and let you know the outcome. We appreciate your patience as we investigate this matter and will keep you updated via email.
+
+You can expect an update within 3 business days.
+
+Kind regards,
+NetLink Ghana Customer Care
+Ref: NL-BILL-1234
+
+=== Network ===
+Complaint: My internet has been going off every evening between 7pm and 10pm for the past week in Madina. I work from home and this is affecting my job. When will it be fixed?
+
+  classify  -> network
+  sentiment -> frustrated
+  orchestrator -> 2 issue(s): ['internet outage between 7pm-10pm', 'request fix timeline']
+  worker [internet outage between 7pm-10pm] done
+  worker [request fix timeline] done
+  collect -> 2 finding(s)
+  network_writer -> draft (66 words)
+  evaluate -> FAIL: length is 66 words; it must be 90 to 150; The reply incorrectly promises a repair time by stating a clear timeline of 48 hours. According to the guidelines, no repair time, refund, credit, or compensation is promised unless explicitly allowed. The response should instead indicate that the team will investigate and will provide an update within a specified period, without guaranteeing a specific resolution time.
+  network_writer -> draft (117 words), revision 1
+  evaluate -> PASS
+
+FINAL REPLY:
+Dear Customer,
+
+I’m sorry to hear that your internet has been dropping every evening between 7 pm and 10 pm in Madina, and I understand how this is affecting your work.
+
+Our network team will investigate the cause of the outage and confirm the details. We will keep you informed and provide an update on the investigation within 48 hours. We will contact you with the findings within that time frame.
+
+In the meantime, if you experience any further disruptions, please let us know by calling our 24/7 support line or using the chat on our website. Thank you for your patience while we work to resolve this issue.
+
+Kind regards,  
+NetLink Ghana Customer Care  
+Ref: NL-NETWORK-0427
+
+=== Account ===
+Complaint: I moved from Tema to East Legon and I want my service transferred to the new address. I also need to change the phone number on my account.
+
+  classify  -> account
+  sentiment -> calm
+  orchestrator -> 2 issue(s): ['transfer service to new address', 'change phone number']
+  worker [transfer service to new address] done
+  worker [change phone number] done
+  collect -> 2 finding(s)
+  account_writer -> draft (79 words)
+  evaluate -> FAIL: length is 79 words; it must be 90 to 150
+  account_writer -> draft (114 words), revision 1
+  evaluate -> PASS
+
+FINAL REPLY:
+Dear Customer,
+
+I understand you have moved from Tema to East Legon and would like your service transferred to the new address, and you also want to update the phone number on your account. We apologize for any inconvenience caused by this transition. A team member will review the feasibility of the address transfer and will confirm whether the new location is serviceable. The same team member will also update your contact number in our system. We will provide you with a confirmation and any further instructions within 48 hours. If you have any additional questions in the meantime, feel free to reply to this email.
+
+Kind regards,
+NetLink Ghana Customer Care
+Ref: NL-ACCOUNT-1234

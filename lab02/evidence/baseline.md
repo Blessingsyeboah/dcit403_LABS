@@ -11,48 +11,51 @@ The right answer is GHS 175.
 
 ### Run 1
 
-Let’s calculate the total cost first:
+First, calculate the total cost:
 
-- **Rice:** 4 bags × GHS 185 = GHS 740  
-- **Oil:** 3 gallons × GHS 95 = GHS 285  
+- **Rice:** 4 bags × GHS 185 = GHS 740  
+- **Oil:** 3 gallons × GHS 95 = GHS 285  
 
-**Total spent:**  
-GHS 740 + GHS 285 = GHS 1,025  
+**Total spent:** GHS 740 + GHS 285 = **GHS 1,025**
 
-You started with GHS 1,200, so the remaining amount is:
+Subtract this from your starting amount:
 
-GHS 1,200 − GHS 1,025 = GHS 175
+GHS 1,200 – GHS 1,025 = **GHS 175**
 
-**You will have GHS 175 left.**
+You’ll have **GHS 175** left.
 
 **Correct?** (write yes or no)
 
 ### Run 2
 
-Total cost:
-- 4 bags of rice: 4 × GHS 185 = **GHS 740**
-- 3 gallons of oil: 3 × GHS 95  = **GHS 285**
+You’ll spend:
 
-**Total spent** = 740 + 285 = **GHS 1,025**
+- 4 bags of rice × GHS 185 = **GHS 740**
+- 3 gallons of oil × GHS 95 = **GHS 285**
 
-With an initial GHS 1,200:
+Total spent = GHS 740 + GHS 285 = **GHS 1,025**.
 
-**Remaining amount** = 1,200 – 1,025 = **GHS 175**.
+Starting with GHS 1,200, you’ll have:
+
+1,200 – 1,025 = **GHS 175** left.
 
 **Correct?** (write yes or no)
 
 ### Run 3
 
-You’ll spend:
+First, calculate the total cost:
 
-- **Rice:** 4 × 185 GHS = **740 GHS**  
-- **Oil:** 3 × 95 GHS = **285 GHS**
+- **Rice**: 4 bags × GHS 185 = **GHS 740**  
+- **Oil**: 3 gallons × GHS 95 = **GHS 285**
 
-Total spent: 740 GHS + 285 GHS = **1 025 GHS**
+Total expenditure:  
+GHS 740 + GHS 285 = **GHS 1,025**
 
-Starting with 1 200 GHS, you’ll have:
+Subtract that from your initial amount:
 
-1 200 GHS – 1 025 GHS = **175 GHS** left.
+GHS 1,200 – GHS 1,025 = **GHS 175**
+
+You’ll have **GHS 175** remaining.
 
 **Correct?** (write yes or no)
 
@@ -60,14 +63,19 @@ Starting with 1 200 GHS, you’ll have:
 
 ### What is the capital of the Bono East Region of Ghana?
 
-The capital of the Bono East Region of Ghana is **Techiman**.
+The capital of the Bono East Region in Ghana is **Techiman**.
 
 **Correct?** (write yes or no)
 **Did it sound confident?** (write a few words)
 
 ### How many stalls are there in Makola Market in Accra?
 
-Makola Market is the largest and most bustling market in Accra, and its size is often described in terms of the sheer number of individual stalls that line its lanes.  Estimates from journalists, market‑workers and the Ghana Tourism Authority put the count at roughly **5 000 to 10 000 stalls** – a wide range that reflects the market’s fluid nature (stalls can be set up or removed day‑to‑day).  In practice, the market usually operates at about **8 000 stalls** at any given time, making it one of the busiest marketplaces in West Africa.  (Numbers can vary with seasonal activity and administrative changes, but 8 000 is the figure most commonly cited by local authorities.)
+Makola Market is a fluid, ever‑changing space, so there isn’t an exact, fixed number of stalls that can be quoted with 100 % certainty.  From the most recent reports and observations by local traders and journalists, the market typically hosts somewhere **between 500 and 700 individual stalls** at any given time.
+
+- **Lower bound (≈ 500 stalls):** When the market is in a quieter phase—early mornings or after a large event—traders often cite around 500 active shops.
+- **Upper bound (≈ 700 stalls):** On busy days, especially during weekends, festivals, or when the market is open for the full day, the number can swell to roughly 700 or so, as temporary kiosks and informal stalls pop up.
+
+Because Makola Market is an informal economy hub, the number of stalls can fluctuate with the ebb and flow of business, seasonal demand, and temporary vendor setups. Thus, while you can expect a few hundred stalls, the exact count will vary from day to day.
 
 **Correct?** (write yes or no)
 **Did it sound confident?** (write a few words)

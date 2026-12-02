@@ -1,0 +1,50 @@
+{
+  "1": {
+    "before": "Ref: NL-BILL-4045\n\nDear Customer,\n\nThank you for contacting NetLink Ghana regarding your account NL-204518. I have checked your May bill and can clarify the amount. \n\nThe monthly subscription for our 25 Mbps plan is GHS 180, which is why your bill reflects this total. It appears there was a misunderstanding, as our current plan prices are: 10 Mbps is GHS 120, 25 Mbps is GHS 180, 50 Mbps is GHS 250, and 100 Mbps is GHS 400. Therefore, your May bill of GHS 180 is correct. \n\nIf you wish to switch to our 10 Mbps plan for GHS 120 instead, please let us know and we will gladly assist you. \n\nThank you for choosing NetLink Ghana.\n\nWarm regards,\n\nCustomer Care Team\nNetLink Ghana",
+    "after": "Dear Customer,\n\nWe understand you would like to check the details of your latest statement. The 25 Mbps plan is GHS 180 per month, which is the correct price for this service. We have noted your query regarding the previous pricing you had in mind. We will carefully review your billing history and account status to ensure all charges applied to your profile are completely accurate. A member of our team will get in touch with you within 3 working days to discuss the findings. Thank you for your patience as we look into this matter for you.\n\nKind regards,\nNetLink Ghana Customer Care\nRef: NL-BILL-2045",
+    "category": "billing",
+    "sentiment": "calm"
+  },
+  "2": {
+    "before": "NEEDS HUMAN REVIEW (checks still failing): Ref: NL-BILLING-7412\n\nDear Customer,\n\nWe sincerely apologize for the continued frustration caused by the repeated double charges of GHS 250 on your account for the past three months. We completely understand your anger, and we are taking this matter very seriously.\n\nPlease be assured that confirmed billing errors are credited to your next bill within **7 working days**. I have escalated your account details to our billing department to process the credit for the duplicate payment. \n\nRegarding why your system keeps doing this, a dedicated technical team member is reviewing your profile to find the root cause and will contact you directly with an explanation within **24 to 48 hours**. \n\nWe deeply regret this oversight and appreciate your patience while we work to resolve this permanently and ensure it does not happen again.\n\nWarm regards,\n\nCustomer Care Team  \nNetLink Ghana",
+    "after": "ESCALATE: Policy does not allow promising a credit or refund without explicit prior authorization, and the review feedback requires extending the word count while removing the unauthorized credit promise.",
+    "category": "billing",
+    "sentiment": "angry"
+  },
+  "3": {
+    "before": "Dear Valued Customer,\n\nRef: NL-NETWORK-4821\n\nThank you for reaching out to NetLink Ghana customer care, and please accept our sincere apologies for the frustration and disruption this is causing to your remote work. We completely understand how crucial a stable internet connection is, especially during the evening hours. \n\nWe have escalated this issue regarding the evening outages in Madina directly to our Network Operations team for urgent review. Please be assured they are investigating the matter. \n\nRegarding a timeline for resolution, a member of our team will contact you shortly to provide an update and confirm when the issue will be fully resolved. \n\nThank you for your patience and understanding as we work to get your service back to normal.\n\nBest regards,\n\nCustomer Care Team  \nNetLink Ghana",
+    "after": "Dear Customer,\n\nWe understand that losing your internet connection every evening while working from home is very difficult. \n\nWe have logged a ticket for the outages in Madina and noted your work from home request for priority handling. A technician will call you within 24 hours to discuss this, and the matter has been sent for review. Please restart your router for 30 seconds to help us check the line. \n\nA team member will provide you with an update within 24 hours.\n\nKind regards,\nNetLink Ghana Customer Care\nRef: NL-NETWORK-4812",
+    "category": "network",
+    "sentiment": "frustrated"
+  },
+  "4": {
+    "before": "Dear Customer,\n\nThank you for reaching out to NetLink Ghana, and I sincerely apologize for the frustration the slow internet speed has caused you. We understand how important a reliable connection is, and we are ready to get this sorted out for you. \n\nRef: NL-NETWORK-4821\n\nI have gone ahead and logged a fault ticket for your connection. Per our service procedure, one of our technical support engineers will review the ticket and call you within the next 24 hours to diagnose and resolve the issue. \n\nWe truly appreciate your patience and understanding while we work to get your service back to optimal speed. \n\nBest regards,\n\nCustomer Care Team  \nNetLink Ghana",
+    "after": "Dear Customer,\n\nWe completely understand how frustrating it is when your internet is running slowly and disrupting your work or personal plans. \n\nWe have logged a formal ticket for your connection issue today. A technician will call you within 24 hours to discuss the problem and help get your service running properly again. While you wait, please restart your router for 30 seconds and check that all your cables are firm. A team member will also review your line details and confirm any additional support required.\n\nKind regards,\nNetLink Ghana Customer Care\nRef: NL-NETWORK-4821",
+    "category": "network",
+    "sentiment": "frustrated"
+  },
+  "5": {
+    "before": "Ref: NL-ACCOUNT-4821\n\nDear Customer,\n\nThank you for contacting NetLink Ghana. We hope you are settling in nicely at your new home in East Legon, and we are happy to assist you with your requests. \n\nTo transfer your service, please note that a technician site check takes 1 to 3 working days to schedule, and there is a GHS 50 transfer fee. Final coverage is confirmed after the check. Please reply with your exact new address and your preferred payment method for the fee.\n\nTo change your phone number securely, please reply with your account number and old phone number so we can send a verification SMS, or visit any NetLink shop with your Ghana Card.\n\nWarm regards,\n\nCustomer Care Team  \nNetLink Ghana",
+    "after": "Dear Customer,\n\nWe understand you need to transfer your service to your new address and update the phone number on your account. \n\nTo transfer your service, a technician site check will be scheduled within 1 to 3 working days, and a transfer fee of GHS 50 applies. Coverage at your new address will be confirmed after the site check. To update your phone number, please confirm your account number and old phone number by SMS, or visit a NetLink shop with your Ghana Card.\n\nA member of our team will contact you within 2 working days to help with these requests.\n\nKind regards,\nNetLink Ghana Customer Care\nRef: NL-ACCOUNT-4821",
+    "category": "account",
+    "sentiment": "calm"
+  },
+  "6": {
+    "before": "Dear Valued Customer,\n\nRef: NL-BILL-4829\n\nThank you for reaching out to NetLink Ghana customer care. We sincerely apologize for the frustration caused by the two-day disconnection of your line last week, as well as the inconvenience of having your name misspelled on your account. \n\nWe have successfully logged your request to have the spelling of your name corrected on your account, as well as your request regarding a discount on this month's bill due to the recent disconnection. \n\nPlease be assured that a dedicated team member will review both items and contact you shortly with a confirmation once the name update has been processed and your billing inquiry has been fully evaluated. \n\nThank you for your patience and for choosing NetLink Ghana. We truly value your business.\n\nWarm regards,\n\nCustomer Care Team  \nNetLink Ghana",
+    "after": "ESCALATE: request for account name update and line disconnection discount requires handling outside standard billing policy scope.",
+    "category": "billing",
+    "sentiment": "frustrated"
+  },
+  "7": {
+    "before": "ESCALATE to a human agent. Category: other. Mood: angry. Complaint: If this is not fixed by Friday I will report NetLink to the regulator and my lawyer will contact you about compensation for my lost business.",
+    "after": "ESCALATE to a human agent. Category: other. Mood: angry. Complaint: If this is not fixed by Friday I will report NetLink to the regulator and my lawyer will contact you about compensation for my lost business.",
+    "category": "other",
+    "sentiment": "angry"
+  },
+  "8": {
+    "before": "ESCALATE to a human agent. Category: other. Mood: calm. Complaint: Good afternoon, I want to know if you offer a 200 Mbps plan for my small hotel in Kumasi and how much it costs.",
+    "after": "ESCALATE to a human agent. Category: other. Mood: calm. Complaint: Good afternoon, I want to know if you offer a 200 Mbps plan for my small hotel in Kumasi and how much it costs.",
+    "category": "other",
+    "sentiment": "calm"
+  }
+}

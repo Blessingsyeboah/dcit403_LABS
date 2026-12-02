@@ -1,0 +1,77 @@
+Model: gemini/gemini-3.5-flash-lite
+Skill: ON
+
+=== Billing ===
+Complaint: I was charged GHS 350 this month instead of my usual GHS 250 for the 50 Mbps plan. Nobody told me about any price change. Please explain and refund the difference.
+
+  classify  -> billing
+  sentiment -> frustrated
+  orchestrator -> 2 issue(s): ['explain the price increase', 'refund the price difference']
+  worker [explain the price increase] done
+  worker [refund the price difference] done
+  collect -> 2 finding(s)
+  billing_writer -> draft (63 words)
+  evaluate -> FAIL: length is 63 words; it must be 90 to 150; The reply fails to address the refund request. It promises to review the charge and notice, but does not state that a refund is not allowed (or currently being denied), leaving the refund issue unanswered.
+  billing_writer -> draft (120 words), revision 1
+  evaluate -> PASS
+
+FINAL REPLY:
+Dear Customer,
+
+We understand how frustrating it is to receive a higher bill than expected when you budget for your usual monthly plan. 
+
+We will check your account regarding the GHS 350 charge on your 50 Mbps plan and investigate the notification regarding the price change. Regarding your request for a refund of the GHS 100 difference, we cannot promise a refund right away because all unannounced price change claims must go through a formal review. The charge difference will be reviewed by our team, and any confirmed adjustments will be applied in line with our policy. 
+
+We will share an update with you regarding this billing review within 3 working days.
+
+Kind regards,
+NetLink Ghana Customer Care
+Ref: NL-BILL-4821
+
+=== Network ===
+Complaint: My internet has been going off every evening between 7pm and 10pm for the past week in Madina. I work from home and this is affecting my job. When will it be fixed?
+
+  classify  -> network
+  sentiment -> frustrated
+  orchestrator -> 2 issue(s): ['fix nightly internet outages between 7pm and 10pm in Madina', 'provide an estimated time for when the issue will be fixed']
+  worker [fix nightly internet outages between 7pm and 10pm in Madina] done
+  worker [provide an estimated time for when the issue will be fixed] done
+  collect -> 2 finding(s)
+  network_writer -> draft (96 words)
+  evaluate -> PASS
+
+FINAL REPLY:
+Dear Customer,
+
+We know that losing your internet connection every evening while working from home is very difficult for your job. 
+
+We have logged a ticket for this issue and noted your work from home request. We will review the matter and provide you with an update every 24 hours, as there is no fixed repair time for this type of network fault. Please restart your router for 30 seconds and check that your cables are firm while we investigate. A technician will call you within 24 hours.
+
+Kind regards,
+NetLink Ghana Customer Care
+Ref: NL-NETWORK-4821
+
+=== Account ===
+Complaint: I moved from Tema to East Legon and I want my service transferred to the new address. I also need to change the phone number on my account.
+
+  classify  -> account
+  sentiment -> calm
+  orchestrator -> 2 issue(s): ['transfer service to new address', 'change phone number on account']
+  worker [transfer service to new address] done
+  worker [change phone number on account] done
+  collect -> 2 finding(s)
+  account_writer -> draft (109 words)
+  evaluate -> PASS
+
+FINAL REPLY:
+Dear Customer,
+
+We understand you need to transfer your service to your new address in East Legon and update your phone number. 
+
+A site check will be scheduled within 1 to 3 working days for your service transfer, which carries a GHS 50 fee, though coverage can only be confirmed after this check. To update your phone number, we will need to verify your account by having you confirm your account number and old number by SMS, or by visiting a NetLink shop with your Ghana Card.
+
+We will get back to you within 2 working days with the next steps.
+
+Kind regards,
+NetLink Ghana Customer Care
+Ref: NL-ACCOUNT-4821
