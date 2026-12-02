@@ -1,241 +1,400 @@
-"""Lab 4: NetLink Ghana complaint workflow in LangGraph.
-
-Patterns in the graph:
-  parallelisation       classify + sentiment both start from START, "join" waits for both
-  routing               join -> billing | network | account | other
-  prompt chaining       team node -> draft -> check
-  evaluator-optimizer   check -> revise -> check (capped by MAX_REVISIONS)
-
-Run from inside lab04/:
-  python workflow.py --step1            classify/sentiment directly on 3 samples
-  python workflow.py --mermaid          print the graph and save evidence/graph.mmd
-  python workflow.py --samples          3 complaints through the whole graph
-  python workflow.py "My bill is wrong"  one complaint, with a step-by-step trace
-
-Switches (environment variables):
-  USE_SKILL=0       baseline run without the skill
-  WEAKEN_DRAFT=1    deliberately bad draft prompt, to force one check FAIL then revise
-  MAX_REVISIONS=3   stretch task: up to three evaluator-optimizer rounds
 """
+Lab 04: a defined workflow for NetLink Ghana complaints, built in LangGraph.
+
+All five workflow patterns from the lab are in this one graph:
+
+  1. Parallel      classify (category) and sentiment run at the same time
+  2. Orchestrator  an orchestrator splits the complaint into separate issues and
+     -worker       one worker per issue is started (LangGraph "Send")
+  3. Routing       a conditional edge sends the complaint to the billing, network
+                   or account writer (or to a human if it is none of them)
+  4. Chaining      every step feeds the next: plan -> findings -> draft -> check -> final
+  5. Evaluator     a checker reviews the draft; if it fails, the writer revises it
+     -optimizer    (at most MAX_REVISIONS times)
+
+The writer uses the SKILL.md in skills/complaint-reply/ (Step 4 of the lab).
+Run with --no-skill to get the "before" version without the skill.
+
+Run it from the ROOT of your repository:
+    python lab04/workflow.py                      # the three sample complaints
+    python lab04/workflow.py --text "my bill is wrong"
+    python lab04/workflow.py --file lab04/tests/complaints.md
+    python lab04/workflow.py --no-skill           # same, without the skill
+    python lab04/workflow.py --graph              # save the Mermaid diagram
+"""
+
+import argparse
+import json
+import operator
 import os
+import re
 import sys
-from datetime import date
-from typing import TypedDict
+import time
+from pathlib import Path
+from typing import Annotated, TypedDict
 
 from dotenv import load_dotenv
 from langgraph.graph import END, START, StateGraph
-from litellm import completion
+from langgraph.types import Send
 
 load_dotenv()
 MODEL = os.getenv("LLM_MODEL")
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-SKILL_DIR = os.path.join(HERE, "skills", "complaint-reply")
+HERE = Path(__file__).parent
+EVIDENCE = HERE / "evidence"
+SKILL_DIR = HERE / "skills" / "complaint-reply"
 
-USE_SKILL = os.getenv("USE_SKILL", "1") != "0"
-WEAKEN_DRAFT = os.getenv("WEAKEN_DRAFT", "0") == "1"
-MAX_REVISIONS = int(os.getenv("MAX_REVISIONS", "1"))
-
-CATEGORIES = ["billing", "network", "account", "other"]
-SENTIMENTS = ["positive", "neutral", "negative", "angry"]
+CATEGORIES = ["billing", "network", "account"]
+MAX_REVISIONS = 2          # safety net for the evaluator-optimizer loop
+MIN_WORDS, MAX_WORDS = 90, 150
 
 
+# ---------------------------------------------------------------
+# Talking to the model
+# ---------------------------------------------------------------
+def llm(system, user, temperature=0.2):
+    """One model call. Retries a couple of times on rate limits (free tier)."""
+    from litellm import completion   # imported here so the graph can be tested without a key
+
+    if not MODEL:
+        raise RuntimeError("LLM_MODEL is not set. Copy .env.example to .env.")
+    messages = [{"role": "system", "content": system}, {"role": "user", "content": user}]
+    for attempt in range(3):
+        try:
+            resp = completion(model=MODEL, messages=messages, temperature=temperature)
+            return (resp.choices[0].message.content or "").strip()
+        except Exception as e:
+            if attempt == 2:
+                raise
+            print(f"  (model error, retrying in {5 * (attempt + 1)}s: {str(e)[:80]})")
+            time.sleep(5 * (attempt + 1))
+
+
+def parse_json(text, default):
+    """Pull the first JSON object or list out of a model reply. Never crashes."""
+    m = re.search(r"(\{.*\}|\[.*\])", text, re.DOTALL)
+    if not m:
+        return default
+    try:
+        return json.loads(m.group(1))
+    except json.JSONDecodeError:
+        return default
+
+
+# ---------------------------------------------------------------
+# The skill (Step 4): load SKILL.md and its references only when needed
+# ---------------------------------------------------------------
+def load_skill():
+    """Return (description, body) of SKILL.md. The description is what a system
+    reads to decide WHETHER to load the skill; the body is the instructions."""
+    text = (SKILL_DIR / "SKILL.md").read_text(encoding="utf-8")
+    _, front, body = text.split("---", 2)
+    desc = re.search(r"description:\s*(.+)", front).group(1).strip()
+    return desc, body.strip()
+
+
+def load_reference(name):
+    return (SKILL_DIR / "references" / f"{name}.md").read_text(encoding="utf-8")
+
+
+def skill_prompt(category):
+    """Skill body + the tone guide + only the policy file for this category."""
+    _, body = load_skill()
+    return (
+        f"{body}\n\n--- references/tone_guide.md ---\n{load_reference('tone_guide')}\n\n"
+        f"--- references/{category}_policy.md ---\n{load_reference(category + '_policy')}"
+    )
+
+
+PLAIN_PROMPT = (
+    "You are a customer care agent for NetLink Ghana, an internet provider. "
+    "Write a reply to the customer's complaint."
+)
+
+
+# ---------------------------------------------------------------
+# The state that flows through the graph
+# ---------------------------------------------------------------
 class State(TypedDict, total=False):
     complaint: str
+    use_skill: bool
     category: str
     sentiment: str
-    team: str
-    next_steps: str
-    reply: str
-    verdict: str
+    issues: list
+    findings: Annotated[list, operator.add]   # workers add to this list in parallel
+    draft: str
+    feedback: str
+    approved: bool
     revisions: int
+    final: str
+    log: Annotated[list, operator.add]
 
 
-def llm(system: str, user: str) -> str:
-    r = completion(model=MODEL, temperature=0, num_retries=3, messages=[
-        {"role": "system", "content": system}, {"role": "user", "content": user}])
-    return r.choices[0].message.content.strip()
-
-
-def pick(text: str, options: list[str], default: str) -> str:
-    """Map free model text onto exactly one allowed label (earliest mention wins)."""
-    t = text.lower()
-    found = sorted((t.find(o), o) for o in options if o in t)
-    return found[0][1] if found else default
-
-
-# ------------------------------------------------------- Step 1: first nodes
-def classify(state: State) -> dict:
+# ---------------------------------------------------------------
+# Nodes
+# ---------------------------------------------------------------
+def classify(state):
+    """Pattern: parallel (branch A). Decide the category."""
     out = llm(
-        "You classify customer complaints for NetLink Ghana, an internet provider. "
-        "Answer with exactly one word from: billing, network, account, other.\n"
-        "billing: charges, payments, refunds, invoices, wrong or double charges.\n"
-        "network: slow or no internet, outages, router or signal problems.\n"
-        "account: login, password, locked account, plan changes, personal details.\n"
-        "other: praise, general questions, or anything that fits none of the above.\n"
-        "If a message has two issues, choose the one the customer stresses most. "
-        "Output only the single word.",
-        state["complaint"])
-    return {"category": pick(out, CATEGORIES, "other")}
+        "Classify a customer complaint for an internet provider. Reply with ONE word: "
+        "billing, network, account or other. 'other' is for sales enquiries, legal or "
+        "regulator threats, safety issues, staff conduct, or anything unclear.",
+        state["complaint"], temperature=0,
+    ).lower()
+    category = next((c for c in CATEGORIES if c in out), "other")
+    return {"category": category, "log": [f"classify  -> {category}"]}
 
 
-def sentiment(state: State) -> dict:
+def sentiment(state):
+    """Pattern: parallel (branch B). Decide how upset the customer is."""
     out = llm(
-        "You rate the customer's tone. Answer with exactly one word from: "
-        "positive, neutral, negative, angry.\n"
-        "positive: happy or thankful. neutral: calm and factual. "
-        "negative: unhappy but polite. angry: shouting, insults or threats. "
-        "Output only the single word.",
-        state["complaint"])
-    return {"sentiment": pick(out, SENTIMENTS, "neutral")}
+        "Rate the customer's mood. Reply with ONE word: calm, frustrated or angry.",
+        state["complaint"], temperature=0,
+    ).lower()
+    mood = next((m for m in ["angry", "frustrated", "calm"] if m in out), "frustrated")
+    return {"sentiment": mood, "log": [f"sentiment -> {mood}"]}
 
 
-# ------------------------------------------------------ Step 2: team nodes
-def billing(state: State) -> dict:
-    return {"team": "Billing Team",
-            "next_steps": "Billing will verify the charges on the account and reply within 2 working days."}
-
-
-def network(state: State) -> dict:
-    return {"team": "Network Operations",
-            "next_steps": "A technician will check the line and contact the customer within 24 hours."}
-
-
-def account(state: State) -> dict:
-    return {"team": "Account Support",
-            "next_steps": "Account Support will review the account and respond within 1 working day."}
-
-
-def other(state: State) -> dict:
-    return {"team": "Customer Care",
-            "next_steps": "Customer Care will review the message and respond within 2 working days."}
-
-
-# ----------------------------------------- Steps 3 and 4: draft, check, revise
-def read(*parts: str) -> str:
-    with open(os.path.join(SKILL_DIR, *parts), encoding="utf-8") as f:
-        return f.read()
-
-
-def load_skill() -> str:
-    return ("\n\n# SKILL\n" + read("SKILL.md")
-            + "\n\n# POLICY (references/policy.md)\n" + read("references", "policy.md")
-            + "\n\n# EXAMPLE (examples/good_reply.md)\n" + read("examples", "good_reply.md"))
-
-
-BASE_DRAFT = (
-    "You write customer replies for NetLink Ghana, an internet service provider. "
-    "Write a polite reply to the customer's complaint. The reply must include an "
-    "apology, a ticket number and a clear next step.")
-
-WEAK_DRAFT = "Reply to the customer in one short sentence. Do not include a ticket number."
-
-
-def draft_system() -> str:
-    return BASE_DRAFT + (load_skill() if USE_SKILL else "")
-
-
-def case_info(state: State) -> str:
-    return (f"Today's date: {date.today().isoformat()}\n"
-            f"Category: {state['category']}\nSentiment: {state['sentiment']}\n"
-            f"Team handling it: {state['team']}\nNext steps from the team: {state['next_steps']}\n\n"
-            f"Customer message:\n{state['complaint']}")
-
-
-def draft(state: State) -> dict:
-    system = WEAK_DRAFT if WEAKEN_DRAFT else draft_system()
-    return {"reply": llm(system, case_info(state)), "revisions": state.get("revisions", 0)}
-
-
-def check(state: State) -> dict:
+def orchestrate(state):
+    """Pattern: orchestrator. Split the complaint into separate issues."""
     out = llm(
-        "You are a strict reviewer of customer replies. Check the reply against three criteria:\n"
-        "1. It includes an apology (not required when the customer message is only praise).\n"
-        "2. It includes a ticket number.\n"
-        "3. It includes a next step.\n"
-        "Answer with PASS if all criteria are met. Otherwise answer FAIL: followed by a "
-        "short reason naming what is missing. Output nothing else.",
-        f"Customer message:\n{state['complaint']}\n\nReply to review:\n{state['reply']}")
-    verdict = "PASS" if out.upper().lstrip(" *`\"'").startswith("PASS") else "FAIL: " + out
-    return {"verdict": verdict}
+        "Split this complaint into its separate requests or problems. Reply with a JSON "
+        "list of short strings, for example [\"refund the difference\", \"explain the price\"]. "
+        "Use one item if there is only one issue. Maximum 4 items.",
+        state["complaint"], temperature=0,
+    )
+    issues = parse_json(out, [])
+    if not isinstance(issues, list) or not issues:
+        issues = [state["complaint"][:120]]
+    issues = [str(i) for i in issues][:4]
+    return {"issues": issues, "revisions": 0,
+            "log": [f"orchestrator -> {len(issues)} issue(s): {issues}"]}
 
 
-def revise(state: State) -> dict:
-    system = (BASE_DRAFT + " You are fixing a reply that failed review. Keep what was "
-              "good and fix every problem named in the review." + (load_skill() if USE_SKILL else ""))
-    user = (case_info(state) + f"\n\nPrevious reply:\n{state['reply']}\n\n"
-            f"Reviewer feedback:\n{state['verdict']}\n\nWrite the corrected reply only.")
-    return {"reply": llm(system, user), "revisions": state.get("revisions", 0) + 1}
+def fan_out(state):
+    """Start one worker per issue (this is what LangGraph's Send does)."""
+    return [
+        Send("issue_worker", {"issue": i, "category": state["category"],
+                              "complaint": state["complaint"]})
+        for i in state["issues"]
+    ]
 
 
-def after_check(state: State) -> str:
-    if state["verdict"].startswith("FAIL") and state.get("revisions", 0) < MAX_REVISIONS:
-        return "revise"
-    return "end"
+def issue_worker(state):
+    """Pattern: worker. Look at ONE issue and note what the reply must say about it."""
+    cat = state["category"]
+    policy = load_reference(cat + "_policy") if cat in CATEGORIES else ""
+    out = llm(
+        "You help prepare a customer care reply. For the ONE issue below, write a single "
+        "line saying what NetLink can honestly say or do about it, using only this policy. "
+        "If the policy does not cover it, write: 'a team member will confirm'.\n\n"
+        f"POLICY:\n{policy}",
+        f"Complaint: {state['complaint']}\nIssue: {state['issue']}", temperature=0,
+    )
+    line = out.strip().split("\n")[0]
+    return {"findings": [f"{state['issue']}: {line}"], "log": [f"worker [{state['issue']}] done"]}
 
 
-def build():
+def collect(state):
+    """Join point: runs once after every worker has finished."""
+    return {"log": [f"collect -> {len(state.get('findings', []))} finding(s)"]}
+
+
+def route(state):
+    """Pattern: routing. Pick the specialist writer for this category."""
+    return {"billing": "billing_writer", "network": "network_writer",
+            "account": "account_writer"}.get(state["category"], "escalate")
+
+
+def make_writer(category):
+    """Build one writer node per category (the routing targets)."""
+    def writer(state):
+        system = skill_prompt(category) if state.get("use_skill", True) else PLAIN_PROMPT
+        user = (f"Complaint: {state['complaint']}\nCategory: {category}\n"
+                f"Sentiment: {state['sentiment']}\nFindings:\n- " + "\n- ".join(state.get("findings", [])))
+        if state.get("feedback"):
+            user += (f"\n\nYour previous draft:\n{state['draft']}\n\n"
+                     f"Reviewer feedback to fix:\n{state['feedback']}")
+        draft = llm(system, user, temperature=0.4)
+        n = state.get("revisions", 0)
+        return {"draft": draft, "log": [f"{category}_writer -> draft ({len(draft.split())} words)"
+                                         + (f", revision {n}" if state.get("feedback") else "")]}
+    return writer
+
+
+def escalate(state):
+    """Not one of our three categories: hand over to a human, make no promise."""
+    note = (f"ESCALATE to a human agent. Category: {state['category']}. "
+            f"Mood: {state['sentiment']}. Complaint: {state['complaint']}")
+    return {"final": note, "approved": True, "log": ["escalate -> human hand-off"]}
+
+
+def hard_checks(draft):
+    """Rules we can check with plain code (cheap and exact, no model needed)."""
+    problems = []
+    words = len(draft.split())
+    if not MIN_WORDS <= words <= MAX_WORDS:
+        problems.append(f"length is {words} words; it must be {MIN_WORDS} to {MAX_WORDS}")
+    if not re.search(r"Ref:\s*NL-[A-Z]+-\d{4}", draft):
+        problems.append("missing the reference line 'Ref: NL-<CATEGORY>-<4 digits>'")
+    if re.search(r"password|PIN\b|card number|ghana card number", draft, re.I) and \
+            re.search(r"(send|share|provide|give|confirm).{0,40}(password|PIN\b|card number)", draft, re.I):
+        problems.append("asks the customer for a password, PIN or card number")
+    if re.search(r"[*#]|^\s*[-•]\s", draft, re.M):
+        problems.append("uses markdown or bullet symbols; it must be plain text")
+    return problems
+
+
+def evaluate(state):
+    """Pattern: evaluator. Check the draft with code first, then with a model."""
+    draft = state["draft"]
+    if draft.upper().startswith("ESCALATE"):
+        return {"approved": True, "final": draft, "log": ["evaluate -> writer asked to escalate"]}
+
+    problems = hard_checks(draft)
+    out = llm(
+        "You review a customer care reply. Check: (1) every issue is answered, "
+        "(2) no refund, credit, compensation or repair time is promised unless clearly "
+        "allowed, (3) polite and matches the customer's mood, (4) a clear next step with "
+        "a timeframe. Reply ONLY with JSON: {\"pass\": true or false, \"feedback\": \"...\"}.",
+        f"Complaint: {state['complaint']}\nIssues: {state['issues']}\nReply:\n{draft}",
+        temperature=0,
+    )
+    verdict = parse_json(out, {"pass": True, "feedback": ""})
+    if not isinstance(verdict, dict):
+        verdict = {"pass": True, "feedback": ""}
+    if not verdict.get("pass", True):
+        problems.append(str(verdict.get("feedback", "")).strip())
+
+    problems = [p for p in problems if p]
+    if problems:
+        return {"approved": False, "feedback": "; ".join(problems),
+                "revisions": state.get("revisions", 0) + 1,
+                "log": [f"evaluate -> FAIL: {'; '.join(problems)}"]}
+    return {"approved": True, "feedback": "", "final": draft, "log": ["evaluate -> PASS"]}
+
+
+def after_evaluate(state):
+    """Loop back to the same writer, or finish. MAX_REVISIONS stops endless loops."""
+    if state["approved"]:
+        return END
+    if state["revisions"] > MAX_REVISIONS:
+        return "give_up"
+    return route(state)
+
+
+def give_up(state):
+    """Still failing after the allowed revisions: send the last draft to a human."""
+    return {"final": "NEEDS HUMAN REVIEW (checks still failing): " + state["draft"],
+            "log": ["give_up -> too many revisions, sent for human review"]}
+
+
+# ---------------------------------------------------------------
+# Building the graph
+# ---------------------------------------------------------------
+def build_graph():
     g = StateGraph(State)
-    for name, fn in [("classify", classify), ("sentiment", sentiment),
-                     ("join", lambda s: {}), ("billing", billing), ("network", network),
-                     ("account", account), ("other", other),
-                     ("draft", draft), ("check", check), ("revise", revise)]:
-        g.add_node(name, fn)
+    g.add_node("classify", classify)
+    g.add_node("sentiment", sentiment)
+    g.add_node("orchestrate", orchestrate)
+    g.add_node("issue_worker", issue_worker)
+    g.add_node("collect", collect)
+    g.add_node("billing_writer", make_writer("billing"))
+    g.add_node("network_writer", make_writer("network"))
+    g.add_node("account_writer", make_writer("account"))
+    g.add_node("escalate", escalate)
+    g.add_node("evaluate", evaluate)
+    g.add_node("give_up", give_up)
+
+    # parallel: both start together, then wait for each other
     g.add_edge(START, "classify")
     g.add_edge(START, "sentiment")
-    g.add_edge(["classify", "sentiment"], "join")          # wait for both
-    g.add_conditional_edges("join", lambda s: s["category"],
-                            {"billing": "billing", "network": "network",
-                             "account": "account", "other": "other"})
-    for team in ["billing", "network", "account", "other"]:
-        g.add_edge(team, "draft")
-    g.add_edge("draft", "check")
-    g.add_conditional_edges("check", after_check, {"revise": "revise", "end": END})
-    g.add_edge("revise", "check")
+    g.add_edge(["classify", "sentiment"], "orchestrate")
+
+    # orchestrator-worker
+    g.add_conditional_edges("orchestrate", fan_out, ["issue_worker"])
+    g.add_edge("issue_worker", "collect")
+
+    # routing
+    g.add_conditional_edges("collect", route,
+                            ["billing_writer", "network_writer", "account_writer", "escalate"])
+
+    # chaining + evaluator-optimizer
+    for w in ["billing_writer", "network_writer", "account_writer"]:
+        g.add_edge(w, "evaluate")
+    g.add_conditional_edges("evaluate", after_evaluate,
+                            ["billing_writer", "network_writer", "account_writer", "give_up", END])
+    g.add_edge("escalate", END)
+    g.add_edge("give_up", END)
     return g.compile()
 
 
-app = build()
+# ---------------------------------------------------------------
+# Running it
+# ---------------------------------------------------------------
+def run_one(graph, complaint, use_skill=True):
+    start = {"complaint": complaint, "use_skill": use_skill, "findings": [], "log": []}
+    return graph.invoke(start)
 
 
-def run(complaint: str, verbose: bool = False) -> State:
-    """Run one complaint through the graph and return the final state."""
-    state: State = {"complaint": complaint, "revisions": 0}
-    for update in app.stream(state, stream_mode="updates"):
-        for node, out in update.items():
-            out = out or {}
-            state.update(out)
-            if verbose:
-                shown = {k: v for k, v in out.items() if k != "complaint"}
-                print(f"[{node}] {shown}")
-    return state
+def read_complaints(path):
+    """Read numbered complaints like:  1. **Billing.** "text" """
+    items = []
+    for line in Path(path).read_text(encoding="utf-8").splitlines():
+        m = re.match(r'\s*\d+\.\s+\*\*(.+?)\*\*\s*["“](.+?)["”]\s*$', line)
+        if m:
+            items.append((m.group(1).strip(" ."), m.group(2)))
+    return items
 
 
-SAMPLES = [
-    "I was charged GHS 120 twice for my November bill. Please refund the extra payment.",
-    "My internet has been down since yesterday morning and the router lights are red.",
-    "I cannot log in to my account. It says my password is wrong but I just reset it.",
-]
+def save_run(lines):
+    EVIDENCE.mkdir(exist_ok=True)
+    n = len(list(EVIDENCE.glob("run_*.txt"))) + 1
+    path = EVIDENCE / f"run_{n}.txt"
+    path.write_text("\n".join(lines), encoding="utf-8")
+    return path
+
+
+def save_graph(graph):
+    EVIDENCE.mkdir(exist_ok=True)
+    mermaid = graph.get_graph().draw_mermaid()
+    path = EVIDENCE / "workflow_graph.md"
+    path.write_text("# Workflow graph (Mermaid)\n\n```mermaid\n" + mermaid + "\n```\n",
+                    encoding="utf-8")
+    return path
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--text", help="one complaint to run")
+    ap.add_argument("--file", help="a complaints markdown file (numbered list)")
+    ap.add_argument("--no-skill", action="store_true", help="run WITHOUT the SKILL.md")
+    ap.add_argument("--graph", action="store_true", help="save the Mermaid diagram and stop")
+    args = ap.parse_args()
+
+    graph = build_graph()
+    if args.graph:
+        print(f"Saved {save_graph(graph)}")
+        return
+
+    if args.text:
+        complaints = [("Custom", args.text)]
+    else:
+        src = args.file or HERE / "tests" / "sample_complaints.md"
+        complaints = read_complaints(src)
+        if not complaints:
+            sys.exit(f"No complaints found in {src}")
+
+    use_skill = not args.no_skill
+    lines = [f"Model: {MODEL}", f"Skill: {'ON' if use_skill else 'OFF'}", ""]
+    for title, text in complaints:
+        lines += [f"=== {title} ===", f"Complaint: {text}", ""]
+        result = run_one(graph, text, use_skill)
+        lines += [f"  {entry}" for entry in sorted(result["log"], key=lambda s: s.split()[0] != "classify")]
+        lines += ["", "FINAL REPLY:", result["final"], ""]
+        print("\n".join(lines[-(len(result['log']) + 6):]))
+    print(f"\nSaved {save_run(lines)}")
 
 
 if __name__ == "__main__":
-    if not MODEL:
-        raise SystemExit("LLM_MODEL is not set. Check your .env file.")
-    arg = sys.argv[1] if len(sys.argv) > 1 else "--samples"
-    if arg == "--step1":
-        for c in SAMPLES:
-            print(f"{classify({'complaint': c})} {sentiment({'complaint': c})}  <- {c}")
-    elif arg == "--mermaid":
-        mermaid = app.get_graph().draw_mermaid()
-        print(mermaid)
-        os.makedirs(os.path.join(HERE, "evidence"), exist_ok=True)
-        with open(os.path.join(HERE, "evidence", "graph.mmd"), "w") as f:
-            f.write(mermaid)
-    elif arg == "--samples":
-        for c in SAMPLES:
-            s = run(c)
-            print(f"{s['category']:8} -> {s['team']:20} | {s['verdict'][:40]} | {c[:50]}")
-    else:
-        s = run(arg, verbose=True)
-        print("\n--- FINAL REPLY ---\n" + s["reply"])
-        print(f"\nVerdict: {s['verdict']} (revisions used: {s['revisions']})")
+    main()
