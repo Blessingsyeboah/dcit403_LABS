@@ -1,0 +1,114 @@
+{
+  "_note": "Illustrative A2A-style cards. The lab agents run in one process; no HTTP server listens on these URLs.",
+  "agents": [
+    {
+      "name": "orchestrator",
+      "description": "Plans the department dinner by delegating to workers and re-planning after refusals.",
+      "url": "http://localhost:8000/a2a",
+      "version": "0.1.0",
+      "capabilities": {
+        "streaming": false
+      },
+      "defaultInputModes": [
+        "application/json"
+      ],
+      "defaultOutputModes": [
+        "application/json"
+      ],
+      "skills": [
+        {
+          "id": "plan_dinner",
+          "name": "plan dinner",
+          "description": "Choose the next worker and combine results.",
+          "tags": [
+            "dinner"
+          ],
+          "inputs": [
+            "headcount",
+            "budget_ghs"
+          ],
+          "outputs": [
+            "venue",
+            "caterer",
+            "package",
+            "total_ghs"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "venue_agent",
+      "description": "Proposes a venue that fits headcount and budget, or refuses with a reason.",
+      "url": "http://localhost:8001/a2a",
+      "version": "0.1.0",
+      "capabilities": {
+        "streaming": false
+      },
+      "defaultInputModes": [
+        "application/json"
+      ],
+      "defaultOutputModes": [
+        "application/json"
+      ],
+      "skills": [
+        {
+          "id": "propose_venue",
+          "name": "propose venue",
+          "description": "Filter venues with a tool and recommend one.",
+          "tags": [
+            "dinner"
+          ],
+          "inputs": [
+            "headcount",
+            "budget_ghs"
+          ],
+          "outputs": [
+            "venue",
+            "cost_ghs",
+            "constraints",
+            "reason"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "catering_agent",
+      "description": "Proposes a menu that respects the venue's constraints and remaining budget.",
+      "url": "http://localhost:8002/a2a",
+      "version": "0.1.0",
+      "capabilities": {
+        "streaming": false
+      },
+      "defaultInputModes": [
+        "application/json"
+      ],
+      "defaultOutputModes": [
+        "application/json"
+      ],
+      "skills": [
+        {
+          "id": "propose_menu",
+          "name": "propose menu",
+          "description": "Filter caterer packages and recommend one.",
+          "tags": [
+            "dinner"
+          ],
+          "inputs": [
+            "headcount",
+            "remaining_budget_ghs",
+            "open_flame_allowed",
+            "has_kitchen",
+            "outdoor"
+          ],
+          "outputs": [
+            "caterer",
+            "package",
+            "menu",
+            "total_ghs",
+            "reason"
+          ]
+        }
+      ]
+    }
+  ]
+}
