@@ -1,0 +1,29 @@
+{"sender": "Customer", "receiver": "OrderAgent", "performative": "request", "content": "Order 2 x jollof rice", "conversation_id": "order-001", "data": {"item": "jollof rice", "qty": 2}}
+{"sender": "OrderAgent", "receiver": "Customer", "performative": "accept", "content": "Order accepted, total GHS 70", "conversation_id": "order-001", "data": null}
+{"sender": "OrderAgent", "receiver": "KitchenAgent", "performative": "request", "content": "Prepare 2 x jollof rice", "conversation_id": "order-001", "data": {"item": "jollof rice", "qty": 2}}
+{"sender": "KitchenAgent", "receiver": "KitchenStaff", "performative": "request", "content": "Cook 2 x jollof rice", "conversation_id": "order-001", "data": null}
+{"sender": "KitchenAgent", "receiver": "OrderAgent", "performative": "inform", "content": "Ready in 20 minutes", "conversation_id": "order-001", "data": {"minutes": 20}}
+{"sender": "OrderAgent", "receiver": "Customer", "performative": "inform", "content": "Your food will be ready in about 20 minutes", "conversation_id": "order-001", "data": null}
+{"sender": "OrderAgent", "receiver": "DispatchAgent", "performative": "request", "content": "Assign a rider", "conversation_id": "order-001", "data": {"ready_in": 20}}
+{"sender": "DispatchAgent", "receiver": "Rider", "performative": "request", "content": "Kojo, can you deliver?", "conversation_id": "order-001", "data": null}
+{"sender": "Rider", "receiver": "DispatchAgent", "performative": "accept", "content": "Kojo accepts", "conversation_id": "order-001", "data": null}
+{"sender": "DispatchAgent", "receiver": "OrderAgent", "performative": "inform", "content": "Kojo assigned", "conversation_id": "order-001", "data": {"rider": "Kojo"}}
+{"sender": "OrderAgent", "receiver": "Customer", "performative": "inform", "content": "Kojo will deliver your order", "conversation_id": "order-001", "data": null}
+{"sender": "Customer", "receiver": "OrderAgent", "performative": "request", "content": "Order 1 x banku and tilapia", "conversation_id": "order-002", "data": {"item": "banku and tilapia", "qty": 1}}
+{"sender": "OrderAgent", "receiver": "Customer", "performative": "refuse", "content": "banku and tilapia is not available", "conversation_id": "order-002", "data": null}
+{"sender": "OrderAgent", "receiver": "Customer", "performative": "propose", "content": "Would you like jollof rice instead?", "conversation_id": "order-002", "data": {"item": "jollof rice", "qty": 1}}
+{"sender": "Customer", "receiver": "OrderAgent", "performative": "request", "content": "Order 1 x waakye", "conversation_id": "order-003", "data": {"item": "waakye", "qty": 1}}
+{"sender": "OrderAgent", "receiver": "Customer", "performative": "accept", "content": "Order accepted, total GHS 30", "conversation_id": "order-003", "data": null}
+{"sender": "OrderAgent", "receiver": "KitchenAgent", "performative": "request", "content": "Prepare 1 x waakye", "conversation_id": "order-003", "data": {"item": "waakye", "qty": 1}}
+{"sender": "KitchenAgent", "receiver": "KitchenStaff", "performative": "request", "content": "Cook 1 x waakye", "conversation_id": "order-003", "data": null}
+{"sender": "KitchenAgent", "receiver": "OrderAgent", "performative": "inform", "content": "Ready in 10 minutes", "conversation_id": "order-003", "data": {"minutes": 10}}
+{"sender": "OrderAgent", "receiver": "Customer", "performative": "inform", "content": "Your food will be ready in about 10 minutes", "conversation_id": "order-003", "data": null}
+{"sender": "OrderAgent", "receiver": "DispatchAgent", "performative": "request", "content": "Assign a rider", "conversation_id": "order-003", "data": {"ready_in": 10}}
+{"sender": "DispatchAgent", "receiver": "Rider", "performative": "request", "content": "Kojo, can you deliver?", "conversation_id": "order-003", "data": null}
+{"sender": "Rider", "receiver": "DispatchAgent", "performative": "refuse", "content": "Kojo is busy", "conversation_id": "order-003", "data": null}
+{"sender": "DispatchAgent", "receiver": "Rider", "performative": "request", "content": "Yaw, can you deliver?", "conversation_id": "order-003", "data": null}
+{"sender": "Rider", "receiver": "DispatchAgent", "performative": "refuse", "content": "Yaw is busy", "conversation_id": "order-003", "data": null}
+{"sender": "DispatchAgent", "receiver": "Rider", "performative": "request", "content": "Abena, can you deliver?", "conversation_id": "order-003", "data": null}
+{"sender": "Rider", "receiver": "DispatchAgent", "performative": "refuse", "content": "Abena is busy", "conversation_id": "order-003", "data": null}
+{"sender": "DispatchAgent", "receiver": "OrderAgent", "performative": "failure", "content": "No rider free after 3 tries", "conversation_id": "order-003", "data": null}
+{"sender": "OrderAgent", "receiver": "Customer", "performative": "inform", "content": "No rider is free yet. You may wait or cancel.", "conversation_id": "order-003", "data": null}
