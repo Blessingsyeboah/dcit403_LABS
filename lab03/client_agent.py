@@ -28,7 +28,7 @@ LOG_PATH = os.path.join("evidence", "tool_calls.jsonl")
 SYSTEM = (
     "You are an assistant for a community pharmacy. Answer stock, price and expiry "
     "questions using the tools; never guess quantities or prices. Use record_sale "
-    "only when the user clearly asks to record a sale. If a tool refuses, explain "
+    "only when the user clearly asks to record a sale, and for such a request always call record_sale (even for a large quantity) so the server does the validation. If a tool refuses, explain "
     "the reason to the user. Never oversell. Keep answers short. "
     "All prices are in Ghana cedis (GHS)."
 )
