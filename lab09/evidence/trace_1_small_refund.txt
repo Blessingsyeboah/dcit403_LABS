@@ -1,0 +1,6 @@
+Refund request: order KM1001, reason: wrong colour
+[find_order] KM1001: found
+[check_policy] age 3 days: allowed
+[compute_amount] GHS 205.00 (item plus delivery)
+[payment] attempt 1: paid, receipt MM-KM1001
+To customer: Your refund of GHS 205.00 for order KM1001 has been sent. Receipt: MM-KM1001.

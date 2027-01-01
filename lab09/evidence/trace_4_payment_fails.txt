@@ -1,0 +1,14 @@
+Refund request: order KM1003, reason: damaged
+[find_order] KM1003: found
+[check_policy] age 10 days: allowed
+[compute_amount] GHS 245.00 (item plus delivery)
+[payment] attempt 1: TIMEOUT (mobile money did not respond)
+[payment] waiting 1s before retry 1
+[payment] attempt 2: TIMEOUT (mobile money did not respond)
+[payment] waiting 2s before retry 2
+[payment] attempt 3: TIMEOUT (mobile money did not respond)
+[payment] waiting 4s before retry 3
+[payment] attempt 4: TIMEOUT (mobile money did not respond)
+[payment] retries used up
+[fallback] manual refund recorded: MR-KM1003
+To customer: We could not send your refund of GHS 245.00 automatically. It will be processed manually. Your reference is MR-KM1003.

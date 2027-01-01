@@ -1,0 +1,7 @@
+Refund request: order KM1002, reason: changed my mind
+[find_order] KM1002: found
+[check_policy] age 5 days: allowed
+[compute_amount] GHS 990.00 (item plus delivery)
+[PAUSED] waiting for approval: {'order_id': 'KM1002', 'amount': 990.0, 'reason': 'changed my mind', 'question': 'Approve this refund? (approve/reject)'}
+[approval] manager decided: reject
+To customer: We are sorry. Your refund request for order KM1002 was not approved after review by a manager. Please contact customer care if you have more information to add.

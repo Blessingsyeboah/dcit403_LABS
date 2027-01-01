@@ -1,0 +1,3 @@
+Refund request: order KM9999, reason: damaged
+[find_order] KM9999: NOT FOUND
+To customer: We are sorry, we cannot process this refund: we could not find order KM9999. Please check the order ID and send it again.

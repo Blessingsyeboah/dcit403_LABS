@@ -1,0 +1,14 @@
+Refund request: order KM1042, reason: damaged
+[find_order] KM1042: found
+[check_policy] age 4 days: allowed
+[compute_amount] GHS 1020.00 (item plus delivery)
+[PAUSED] waiting for approval: {'order_id': 'KM1042', 'amount': 1020.0, 'reason': 'damaged', 'question': 'Approve this refund? (approve/reject)'}
+[approval] manager decided: approve
+[payment] attempt 1: TIMEOUT (mobile money did not respond)
+[payment] waiting 1s before retry 1
+[payment] attempt 2: TIMEOUT (mobile money did not respond)
+[payment] waiting 2s before retry 2
+[payment] attempt 3: TIMEOUT (mobile money did not respond)
+[payment] waiting 4s before retry 3
+[payment] attempt 4: paid, receipt MM-KM1042
+To customer: Your refund of GHS 1020.00 for order KM1042 has been sent. Receipt: MM-KM1042.
